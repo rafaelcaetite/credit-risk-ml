@@ -1,0 +1,32 @@
+# Postgres de desenvolvimento para o caminho `--source postgres`.
+#
+# Existe para que o adapter Postgres seja executavel por quem clona o repo, e
+# nao apenas descrito no README. Nao ha Dockerfile da aplicacao: o projeto
+# expoe uma CLI, e conteinerizar uma CLI nao resolve problema nenhum aqui.
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: gmsc-postgres
+    environment:
+      POSTGRES_USER: credito
+      POSTGRES_PASSWORD: dev
+      POSTGRES_DB: risco
+    ports:
+      - "5432:5432"
+    volumes:
+      # Roda uma unica vez, na criacao do volume. A carga do CSV fica de fora
+      # de proposito: o dataset e gitignored e nao e redistribuivel, entao o
+      # \copy e um passo manual documentado no README.
+      - ./sql/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - gmsc_data:/var/lib/postgresql/data
+    healthcheck:
+      # Sem isso o `up -d` retorna antes do banco aceitar conexao, e o primeiro
+      # psql falha por corrida em vez de por erro real.
+      test: ["CMD-SHELL", "pg_isready -U credito -d risco"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  gmsc_data:

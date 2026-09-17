@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Artefatos de treino. O metadata.json referencia o dataset por hash e os
+# hiperparametros por valor, entao o rastro vive no commit, nao no binario.
+/models/
+
+# Dataset do GMSC baixado do Kaggle; nao redistribuivel.
+/data/
+*.csv

@@ -1,0 +1,22 @@
+[project]
+name = "credit-risk-ml"
+version = "0.1.0"
+description = "Pipeline de risco de credito e previsao de inadimplencia (PD)."
+requires-python = ">=3.10"
+dependencies = [
+    "pandas",
+    "numpy",
+    "scikit-learn>=1.6",  # FrozenEstimator; cv="prefit" saiu nesta versao
+    "xgboost",
+    "joblib",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+# Extra, nao dependencia: o CSV continua sendo o caminho padrao e nao exige
+# driver de banco. O import de psycopg e tardio dentro do adapter.
+postgres = ["psycopg[binary]"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
