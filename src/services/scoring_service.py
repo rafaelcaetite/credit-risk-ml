@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import pandas as pd
 
-from src.adapters.data.kaggle_credit_loader import FEATURE_COLUMNS
+from src.adapters.data.gmsc_schema import FEATURE_COLUMNS
 from src.domain.entities import CreditDecision, RiskBand, approve, risk_band_for
 from src.domain.exceptions import DataValidationError
 from src.ports.feature_pipeline import FeaturePipelinePort
@@ -18,7 +19,7 @@ UNKNOWN_BORROWER = "desconhecido"
 class ScoringService:
     """Scoring de tomadores com modelo e pipeline ja carregados em memoria.
 
-    Nao le disco nem recarrega artefatos por chamada — requisito da latencia (RF-06).
+    Nao le disco nem recarrega artefatos por chamada, para caber no teto de latencia.
     """
 
     def __init__(self, model: RiskModelPort, pipeline: FeaturePipelinePort) -> None:
@@ -49,7 +50,7 @@ class ScoringService:
 
 
 def _validated_row(data: dict[str, Any]) -> dict[str, float]:
-    """Exige as colunas brutas do schema com valores numericos; falha alto."""
+    """Exige as colunas brutas com numeros nao negativos; NaN vale como nao informado."""
     if not isinstance(data, dict):
         raise DataValidationError(f"Esperado dict, recebido {type(data).__name__}.")
 
@@ -62,5 +63,7 @@ def _validated_row(data: dict[str, Any]) -> dict[str, float]:
             raise DataValidationError(
                 f"Campo {column} deve ser numerico, recebido {type(value).__name__}."
             )
+        if value < 0 or math.isinf(value):
+            raise DataValidationError(f"Campo {column} fora do intervalo valido: {value}.")
         row[column] = float(value)
     return row

@@ -3,15 +3,23 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 import joblib
 
 from src.adapters.data.kaggle_credit_loader import KaggleCreditLoader
 from src.adapters.data.postgres_credit_loader import PostgresCreditLoader
-from src.adapters.evaluation.financial_metrics_evaluator import FinancialMetricsEvaluator
+from src.adapters.evaluation.financial_metrics_evaluator import (
+    FinancialMetricsEvaluator,
+)
 from src.adapters.features.credit_feature_transformer import CreditFeatureTransformer
 from src.adapters.models.xgboost_credit_model import XGBoostCreditModel
+from src.domain.exceptions import (
+    CreditRiskException,
+    DataLoadingException,
+    ModelNotFittedException,
+)
 from src.services.scoring_service import ScoringService
 from src.services.training_service import TrainingService
 
@@ -22,10 +30,14 @@ DEFAULT_MODELS_DIR = Path("models")
 def main(argv: list[str] | None = None) -> int:
     """Ponto de entrada do `python -m src.cli`."""
     args = _build_parser().parse_args(argv)
-    if args.command == "train":
-        print(_train(args.source, args.data, args.models_dir))
-    else:
-        print(_score(args))
+    try:
+        if args.command == "train":
+            print(_train(args.source, args.data, args.models_dir))
+        else:
+            print(_score(args))
+    except CreditRiskException as error:
+        print(f"Erro: {error}", file=sys.stderr)
+        return 1
     return 0
 
 
@@ -65,7 +77,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def _train(source: str, data_path: str | None, models_dir: str) -> str:
-    """Roda o pipeline de treino; cai no gerador sintetico se o CSV nao existir.
+    """Roda o pipeline de treino; cai no gerador sintetico se o CSV padrao nao existir.
 
     A troca de origem para aqui: e o unico ponto que sabe qual adapter existe.
     Pipeline, modelo, avaliador e TrainingService nao mudam uma linha.
@@ -74,6 +86,10 @@ def _train(source: str, data_path: str | None, models_dir: str) -> str:
         # Sem default de DSN: o loader resolve por CREDIT_DB_DSN quando None.
         loader = PostgresCreditLoader()
     else:
+        # O gerador sintetico so substitui o caminho padrao. Um --data errado
+        # treinaria com dado falso sem o usuario perceber.
+        if data_path and not Path(data_path).exists():
+            raise DataLoadingException(f"CSV nao encontrado: {data_path}")
         loader = KaggleCreditLoader()
         data_path = data_path or str(DEFAULT_DATA_PATH)
 
@@ -89,6 +105,8 @@ def _train(source: str, data_path: str | None, models_dir: str) -> str:
 def _score(args: argparse.Namespace) -> str:
     """Carrega os artefatos uma vez e devolve a decisao formatada."""
     models_dir = Path(args.models_dir)
+    if not (models_dir / "model.joblib").exists():
+        raise ModelNotFittedException(f"Sem modelo em {models_dir}/. Rode o comando train antes.")
     model = XGBoostCreditModel()
     model.load(str(models_dir / "model.joblib"))
     service = ScoringService(model, joblib.load(models_dir / "pipeline.joblib"))
