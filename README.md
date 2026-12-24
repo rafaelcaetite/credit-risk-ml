@@ -28,7 +28,9 @@ Recusando quem tem PD de 8% ou mais:
 
 O corte pega 78% dos inadimplentes, mas só 21% dos recusados eram de fato inadimplentes. Ele foi fixado à mão; escolher o melhor corte exigiria saber quanto custa cada tipo de erro.
 
-Os números vêm de `models/metadata.json`, gravado pelo comando de treino abaixo. Outras versões das bibliotecas mudam a terceira ou quarta casa decimal.
+Avaliar um tomador leva 4,2 ms na mediana e 5,8 ms no p95, medidos em mil chamadas em um Mac com processador Intel (`pytest -m latency -s`). Com a máquina ocupada, o p95 já passou de 20 ms.
+
+As métricas do modelo vêm de `models/metadata.json`, gravado pelo comando de treino abaixo. Outras versões das bibliotecas mudam a terceira ou quarta casa decimal.
 
 ## Como rodar
 
