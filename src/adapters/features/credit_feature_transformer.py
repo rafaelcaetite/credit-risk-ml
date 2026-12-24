@@ -2,7 +2,7 @@
 
 As transformacoes rodam sobre ndarray, nao sobre DataFrame. Pandas cobra um
 custo fixo por chamada que independe do numero de linhas, e o caminho de
-inferencia processa uma linha por vez (RF-06): em numpy as mesmas operacoes
+inferencia processa uma linha por vez: em numpy as mesmas operacoes
 custam microssegundos. O DataFrame e montado uma unica vez, no retorno.
 """
 

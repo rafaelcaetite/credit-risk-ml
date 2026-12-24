@@ -3,7 +3,9 @@
 import numpy as np
 import pytest
 
-from src.adapters.evaluation.financial_metrics_evaluator import FinancialMetricsEvaluator
+from src.adapters.evaluation.financial_metrics_evaluator import (
+    FinancialMetricsEvaluator,
+)
 from src.domain.entities import APPROVAL_THRESHOLD
 
 

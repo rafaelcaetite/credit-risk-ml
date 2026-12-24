@@ -39,7 +39,7 @@ def test_alvo_nunca_aparece_nas_features(synthetic):
 def test_alvo_binario_com_base_rate_do_rf01(synthetic):
     _, target = synthetic
     assert set(target.unique()) <= {0, 1}
-    # +-1pp em torno do RF-01: o prior aprendido pelo modelo e a taxa observada
+    # +-1pp em torno da taxa do GMSC: o prior aprendido pelo modelo e a taxa observada
     # aqui, e um prior deslocado nega credito a bom pagador em producao.
     assert target.mean() == pytest.approx(BASE_RATE, abs=0.01)
 

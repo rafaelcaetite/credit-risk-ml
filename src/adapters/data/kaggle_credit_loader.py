@@ -5,7 +5,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.adapters.data.gmsc_schema import FEATURE_COLUMNS, TARGET_COLUMN, validate_schema
+from src.adapters.data.gmsc_schema import (
+    FEATURE_COLUMNS,
+    TARGET_COLUMN,
+    validate_schema,
+)
 from src.config import RANDOM_SEED
 from src.domain.exceptions import DataLoadingException
 
@@ -13,13 +17,13 @@ __all__ = ["BASE_RATE", "FEATURE_COLUMNS", "TARGET_COLUMN", "KaggleCreditLoader"
 
 # Coeficientes do sinal declarado do gerador: a inclinacao faz um modelo correto
 # alcancar ROC-AUC ~0.85; o intercepto e a raiz de mean(sigmoid(slope * risco + b))
-# = 0.07, fixando a probabilidade a priori no valor do RF-01. Um prior deslocado
+# = 0.07, fixando a probabilidade a priori no valor do GMSC. Um prior deslocado
 # ensina o modelo a superestimar risco de forma sistematica e nenhuma calibracao
 # posterior desfaz isso, porque a distorcao esta nos rotulos, nao no booster.
 _SIGNAL_SLOPE = 1.65
 _SIGNAL_INTERCEPT = -3.5973
 BASE_RATE = 0.07
-"""Taxa de default alvo do gerador sintetico (RF-01)."""
+"""Taxa de default alvo do gerador sintetico."""
 
 
 class KaggleCreditLoader:
@@ -53,7 +57,7 @@ class KaggleCreditLoader:
         O rotulo sai de um sorteio de Bernoulli, entao a taxa observada oscila em
         torno de BASE_RATE. Com 10 mil linhas o desvio-padrao dessa oscilacao e de
         0.25 ponto percentual, pequeno o bastante para o prior aprendido bater com
-        o RF-01; com 2 mil linhas passava de meio ponto.
+        o do GMSC; com 2 mil linhas passava de meio ponto.
         """
         rng = np.random.default_rng(RANDOM_SEED)
 

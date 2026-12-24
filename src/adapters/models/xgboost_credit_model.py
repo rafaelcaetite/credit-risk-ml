@@ -5,15 +5,14 @@ from __future__ import annotations
 import joblib
 import numpy as np
 import pandas as pd
+import xgboost as xgb
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.frozen import FrozenEstimator
 from sklearn.model_selection import train_test_split
-import xgboost as xgb
 from xgboost import XGBClassifier
 
 from src.config import RANDOM_SEED
 from src.domain.exceptions import DataValidationError, ModelNotFittedException
-
 
 HYPERPARAMETERS: dict[str, object] = {
     "n_estimators": 100,
@@ -23,14 +22,14 @@ HYPERPARAMETERS: dict[str, object] = {
     "colsample_bytree": 0.8,
     "eval_metric": "auc",
 }
-"""Hiperparametros fixos e defensaveis; o MVP nao faz busca (RF-04)."""
+"""Hiperparametros fixos e defensaveis; o MVP nao faz busca."""
 
 CALIBRATION_SIZE = 0.2
 """Fracao do train reservada para ajustar a isotonica, fora do fit do booster."""
 
 
 class XGBoostCreditModel:
-    """Implementa RiskModelPort. Sem reponderacao de classe (RF-07)."""
+    """Implementa RiskModelPort. Sem reponderacao de classe."""
 
     def __init__(self) -> None:
         self._model: CalibratedClassifierCV | None = None
@@ -48,7 +47,7 @@ class XGBoostCreditModel:
         O train recebido e dividido em duas partes: o booster ajusta na maior,
         e a isotonica ajusta na menor, que o booster nunca viu. Nada disso toca
         o conjunto test. Um unico booster e treinado, e nao cinco, para manter
-        o caminho de score dentro do orcamento de latencia do RF-06.
+        o caminho de score dentro do orcamento de latencia.
         """
         self._feature_names = list(X.columns)
         matrix = self._as_matrix(X)

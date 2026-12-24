@@ -61,7 +61,7 @@ class TrainingReport:
 
 
 class TrainingService:
-    """Conecta os quatro adapters no pipeline completo de treino (RNF-01)."""
+    """Conecta os quatro adapters no pipeline completo de treino."""
 
     def __init__(
         self,
@@ -109,7 +109,7 @@ class TrainingService:
         return report
 
     def _fold_roc_auc(self, X: pd.DataFrame, y: pd.Series) -> tuple[float, float]:
-        """Stratified K-Fold sobre o train: mede a variancia do ROC-AUC (RF-04).
+        """Stratified K-Fold sobre o train: mede a variancia do ROC-AUC.
 
         Nao seleciona hiperparametros e nao produz o numero oficial do gate.
         """
@@ -135,7 +135,7 @@ class TrainingService:
         return getattr(self._loader, "source_label", None) or source_path
 
     def _persist(self, report: TrainingReport, source_path: str | None) -> None:
-        """Grava model.joblib, pipeline.joblib e metadata.json (RNF-03)."""
+        """Grava model.joblib, pipeline.joblib e metadata.json."""
         output_dir = report.artifacts_dir
         output_dir.mkdir(parents=True, exist_ok=True)
         self._model.save(str(output_dir / "model.joblib"))

@@ -15,7 +15,11 @@ from urllib.parse import urlsplit
 
 import pandas as pd
 
-from src.adapters.data.gmsc_schema import FEATURE_COLUMNS, TARGET_COLUMN, validate_schema
+from src.adapters.data.gmsc_schema import (
+    FEATURE_COLUMNS,
+    TARGET_COLUMN,
+    validate_schema,
+)
 from src.domain.exceptions import DataLoadingException
 
 DSN_ENV_VAR = "CREDIT_DB_DSN"
@@ -65,8 +69,8 @@ class PostgresCreditLoader:
         """SQL executado. Publico porque e o contrato observavel do adapter."""
         columns = ", ".join(f'"{column}"' for column in (*FEATURE_COLUMNS, TARGET_COLUMN))
         # ORDER BY nao e enfeite: sem ordem estavel o mesmo banco devolve linhas
-        # em ordens diferentes, o split de seed fixa cai em outro lugar e a
-        # reprodutibilidade do RNF-03 morre sem aviso.
+        # em ordens diferentes, o split de seed fixa cai em outro lugar e o
+        # treino deixa de ser reproduzivel sem nenhum erro.
         return f"SELECT {columns} FROM {self._table} ORDER BY {self._order_by}"
 
     def _fetch(self, dsn: str) -> pd.DataFrame:
@@ -108,7 +112,7 @@ def _frame_fingerprint(frame: pd.DataFrame) -> str:
     """Hash do conteudo carregado.
 
     O CSV tem hash de arquivo; uma tabela nao tem arquivo. Hashear as linhas
-    lidas cobre melhor o RNF-03: identifica o dado que de fato treinou o modelo,
+    lidas e mais fiel: identifica o dado que de fato treinou o modelo,
     e nao o caminho de onde ele veio.
     """
     digest = pd.util.hash_pandas_object(frame, index=False).values.tobytes()

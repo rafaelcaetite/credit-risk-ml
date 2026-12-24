@@ -8,11 +8,17 @@ from pathlib import Path
 import pytest
 
 from src.adapters.data.kaggle_credit_loader import KaggleCreditLoader
-from src.adapters.evaluation.financial_metrics_evaluator import FinancialMetricsEvaluator
+from src.adapters.evaluation.financial_metrics_evaluator import (
+    FinancialMetricsEvaluator,
+)
 from src.adapters.features.credit_feature_transformer import CreditFeatureTransformer
 from src.adapters.models.xgboost_credit_model import XGBoostCreditModel
 from src.cli import DEFAULT_DATA_PATH
-from src.services.training_service import SYNTHETIC_NOTE, TrainingReport, TrainingService
+from src.services.training_service import (
+    SYNTHETIC_NOTE,
+    TrainingReport,
+    TrainingService,
+)
 
 
 def build_service() -> TrainingService:
@@ -89,5 +95,5 @@ def test_modo_dataset_real_atinge_o_gate(tmp_path: Path) -> None:
     report = build_service().train(source_path=str(DEFAULT_DATA_PATH), output_dir=tmp_path)
     assert not report.is_synthetic
     assert report.metrics["roc_auc"] >= 0.80
-    # MVP DoD 5: o PD medio predito e o unico numero de calibracao com gate.
+    # O PD medio predito e o numero de calibracao com gate.
     assert report.metrics["mean_pd_gap"] <= 0.01

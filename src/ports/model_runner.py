@@ -30,7 +30,7 @@ class RiskModelPort(Protocol):
         ...
 
     def hyperparameters(self) -> dict[str, object]:
-        """Configuracao do modelo, para rastreio no metadata (RNF-03)."""
+        """Configuracao do modelo, para rastreio no metadata."""
         ...
 
     def save(self, path: str) -> None:
