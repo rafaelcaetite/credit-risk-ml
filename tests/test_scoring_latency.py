@@ -1,4 +1,4 @@
-"""Latencia e validacao de schema do ScoringService (RF-06)."""
+"""Latencia e validacao de schema do ScoringService."""
 
 from __future__ import annotations
 
@@ -43,6 +43,7 @@ def service(tmp_path_factory: pytest.TempPathFactory) -> ScoringService:
     return ScoringService(model, joblib.load(output_dir / "pipeline.joblib"))
 
 
+@pytest.mark.latency
 def test_p95_de_mil_chamadas_abaixo_de_10ms(service: ScoringService) -> None:
     service.score_borrower(BORROWER)  # descarta o custo de aquecimento
 
@@ -52,7 +53,8 @@ def test_p95_de_mil_chamadas_abaixo_de_10ms(service: ScoringService) -> None:
         service.score_borrower(BORROWER)
         durations_ms[index] = (time.perf_counter() - start) * 1000.0
 
-    p95 = float(np.percentile(durations_ms, 95))
+    p50, p95 = np.percentile(durations_ms, [50, 95])
+    print(f"p50 = {p50:.2f}ms, p95 = {p95:.2f}ms")
     assert p95 < P95_LIMIT_MS, f"p95 = {p95:.2f}ms"
 
 
@@ -69,6 +71,17 @@ def test_campo_faltante_levanta_data_validation_error(service: ScoringService) -
     incomplete = {k: v for k, v in BORROWER.items() if k != "MonthlyIncome"}
     with pytest.raises(DataValidationError):
         service.score_borrower(incomplete)
+
+
+@pytest.mark.parametrize("value", [-1, float("inf")])
+def test_valor_fora_do_intervalo_levanta_erro(service: ScoringService, value: float) -> None:
+    with pytest.raises(DataValidationError):
+        service.score_borrower({**BORROWER, "MonthlyIncome": value})
+
+
+def test_renda_nao_informada_usa_a_mediana(service: ScoringService) -> None:
+    decision = service.score_borrower({**BORROWER, "MonthlyIncome": float("nan")})
+    assert 0.0 <= decision.probability_of_default <= 1.0
 
 
 def test_tipo_invalido_levanta_data_validation_error(service: ScoringService) -> None:

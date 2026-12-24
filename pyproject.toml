@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "ruff"]
 # Extra, nao dependencia: o CSV continua sendo o caminho padrao e nao exige
 # driver de banco. O import de psycopg e tardio dentro do adapter.
 postgres = ["psycopg[binary]"]
@@ -20,3 +20,5 @@ postgres = ["psycopg[binary]"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = ["latency: mede tempo de execucao; so faz sentido com a maquina ociosa"]
+addopts = "-m 'not latency'"

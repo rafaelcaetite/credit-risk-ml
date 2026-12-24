@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
+*.egg-info/
 venv/
 
 # Artefatos de treino. O metadata.json referencia o dataset por hash e os
